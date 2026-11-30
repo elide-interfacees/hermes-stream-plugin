@@ -1,0 +1,70 @@
+name: stream-platform
+label: Stream
+kind: platform
+version: 0.11.2
+requires_hermes: ">=0.23.1"
+description: >
+  Talk to Hermes from your Stream ring. Stream's iPhone webhook sends what you say to this plugin;
+  Hermes hears it and answers when your channel instruction says so, and the answer lands as a note
+  in your Stream "Hermes" folder, where Stream can read it back to you. After installing, ask Hermes
+  to "connect my Stream ring". Bring a permanent HTTPS address in front of the local endpoint (a Cloudflare named
+  tunnel, Tailscale Funnel, a reverse proxy).
+author: Sandbar
+license: MIT
+homepage: https://github.com/elide-interfacees/hermes-stream-plugin
+python_dependencies:
+  - "aiohttp>=3.10,<4"
+provides_tools:
+  - stream_setup_status
+  - stream_setup_folder
+  - stream_check_address
+config_schema:
+  signing_secret:
+    type: secret
+    env: STREAM_WEBHOOK_SECRET
+    label: Stream signing secret
+    description: "From the Stream app: Settings → Developer → Webhook → Sign requests → Copy. Starts with swh_. Restart the gateway after changing it."
+  instruction:
+    type: str
+    label: When Hermes should answer
+    description: "In your own words. Leave empty for the default: whenever you name Hermes, including 'ask Hermes…'."
+  filter:
+    type: str
+    choices: [instruction, prefix, mention, all]
+    default: instruction
+    label: What reaches Hermes
+    description: "instruction: Hermes hears everything and follows the rule above. prefix or mention: only what names Hermes leaves your machine's filter. Restart the gateway after changing it."
+  triggers:
+    type: str
+    default: Hermes
+    label: Names that address Hermes
+    description: "Comma-separated. Restart the gateway after changing it."
+optional_env:
+  - name: STREAM_WEBHOOK_SECRET
+    description: "Stream's webhook signing secret (swh_…). Set it with `hermes stream setup` after turning on Sign requests in the Stream app"
+    prompt: "Stream signing secret"
+    password: true
+  - name: STREAM_INSTRUCTION
+    description: "When Hermes should respond, in your words (default: whenever I name you, Hermes, including 'ask Hermes…')"
+    prompt: "Channel instruction"
+    password: false
+  - name: STREAM_FILTER
+    description: "instruction (default: Hermes hears everything and follows STREAM_INSTRUCTION), or a cheap pre-filter: prefix, mention, all"
+    prompt: "Filter (instruction/prefix/mention/all)"
+    password: false
+  - name: STREAM_TRIGGERS
+    description: "Comma-separated names that address Hermes (default: Hermes)"
+    prompt: "Trigger names"
+    password: false
+  - name: STREAM_WEBHOOK_PORT
+    description: "Local port for the webhook endpoint (default: 8655)"
+    prompt: "Webhook port"
+    password: false
+  - name: STREAM_FOLDER_TITLE
+    description: "Stream folder for Hermes' replies (default: Hermes)"
+    prompt: "Folder title"
+    password: false
+  - name: STREAM_MCP_URL
+    description: "Stream MCP endpoint to connect (default: https://api.sandbar.com/mcp)"
+    prompt: "Stream MCP URL"
+    password: false
